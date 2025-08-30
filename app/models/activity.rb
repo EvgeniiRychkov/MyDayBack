@@ -1,4 +1,8 @@
 class Activity < ApplicationRecord
+  include Hashidable
+  
+  belongs_to :user
+  
   validates :description, presence: true
   validates :start_time, presence: true
   validates :color, presence: true

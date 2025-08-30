@@ -5,6 +5,7 @@ class CreateActivities < ActiveRecord::Migration[8.0]
       t.datetime :start_time, null: false
       t.datetime :end_time, null: true
       t.string :color, null: false, default: '#3B82F6'
+      t.references :user, null: false, foreign_key: true
 
       t.timestamps
     end
