@@ -7,4 +7,6 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
          
   has_many :activities, dependent: :destroy
+  has_many :title_users, dependent: :destroy
+  has_many :titles, through: :title_users
 end

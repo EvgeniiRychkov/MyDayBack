@@ -14,12 +14,13 @@ Rails.application.routes.draw do
         registrations: 'api/v1/registrations'
       }, skip: [:passwords, :confirmations]
       
-      resources :activities do
-        collection do
-          get :current
-          patch :stop_current
-        end
-      end
+                        resources :activities do
+                    collection do
+                      get :current
+                      patch :stop_current
+                      get :titles
+                    end
+                  end
     end
   end
 

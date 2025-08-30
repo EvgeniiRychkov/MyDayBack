@@ -1,4 +1,4 @@
-class Api::V1::SessionsController < ApplicationController
+class Api::V1::SessionsController < Api::BaseController
   
   def create
     user = User.find_by(email: params[:user][:email])
