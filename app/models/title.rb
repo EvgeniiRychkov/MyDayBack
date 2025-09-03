@@ -14,7 +14,10 @@ class Title < ApplicationRecord
   # Уменьшить счетчик использования
   def decrement_usage!
     decrement!(:usage_count)
-    destroy if usage_count <= 0
+    # Удаляем title только если он больше не используется ни одним пользователем
+    if usage_count <= 0 && title_users.count == 0
+      destroy
+    end
   end
   
   # Найти или создать title по тексту
@@ -55,6 +58,20 @@ class Title < ApplicationRecord
       title_user.update(color: color)
     else
       title_users.create(user: user, color: color)
+    end
+  end
+
+  def sentiment_for_user(user)
+    title_user = title_users.find_by(user: user)
+    title_user&.sentiment || 'neutral'
+  end
+
+  def set_sentiment_for_user(user, sentiment)
+    title_user = title_users.find_by(user: user)
+    if title_user
+      title_user.update(sentiment: sentiment)
+    else
+      title_users.create(user: user, sentiment: sentiment)
     end
   end
 end

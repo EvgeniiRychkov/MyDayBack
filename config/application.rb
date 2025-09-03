@@ -43,5 +43,8 @@ module MyDayBack
     
     # Enable sessions for Devise
     config.session_store :cookie_store, key: '_myday_session'
+    
+    # Set timezone to Pacific Time
+    config.time_zone = "Pacific Time (US & Canada)"
   end
 end

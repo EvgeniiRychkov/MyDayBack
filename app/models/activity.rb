@@ -21,6 +21,11 @@ class Activity < ApplicationRecord
   def color
     title&.color_for_user(user) || '#3B82F6'
   end
+
+  # Метод для получения sentiment из title
+  def sentiment
+    title&.sentiment_for_user(user) || 'neutral'
+  end
   
   # Callbacks для управления связями с пользователями
   after_create :associate_title_with_user

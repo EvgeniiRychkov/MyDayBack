@@ -19,6 +19,7 @@ Rails.application.routes.draw do
                       get :current
                       patch :stop_current
                       get :titles
+                      get :all_activities
                     end
                   end
     end
