@@ -47,6 +47,11 @@ class Title < ApplicationRecord
   
   # Получить цвет для пользователя
   def color_for_user(user)
+    # Сначала пытаемся найти в предзагруженных данных
+    title_user = title_users.find { |tu| tu.user_id == user.id }
+    return title_user.color if title_user
+    
+    # Если не найдено в предзагруженных данных, делаем запрос к БД
     title_user = title_users.find_by(user: user)
     title_user&.color || '#3B82F6'
   end
@@ -62,6 +67,11 @@ class Title < ApplicationRecord
   end
 
   def sentiment_for_user(user)
+    # Сначала пытаемся найти в предзагруженных данных
+    title_user = title_users.find { |tu| tu.user_id == user.id }
+    return title_user.sentiment if title_user
+    
+    # Если не найдено в предзагруженных данных, делаем запрос к БД
     title_user = title_users.find_by(user: user)
     title_user&.sentiment || 'neutral'
   end
@@ -72,6 +82,27 @@ class Title < ApplicationRecord
       title_user.update(sentiment: sentiment)
     else
       title_users.create(user: user, sentiment: sentiment)
+    end
+  end
+
+  # Получить цель времени для пользователя
+  def goal_time_for_user(user)
+    # Сначала пытаемся найти в предзагруженных данных
+    title_user = title_users.find { |tu| tu.user_id == user.id }
+    return title_user.goal_time if title_user
+    
+    # Если не найдено в предзагруженных данных, делаем запрос к БД
+    title_user = title_users.find_by(user: user)
+    title_user&.goal_time
+  end
+
+  # Установить цель времени для пользователя
+  def set_goal_time_for_user(user, goal_time)
+    title_user = title_users.find_by(user: user)
+    if title_user
+      title_user.update(goal_time: goal_time)
+    else
+      title_users.create(user: user, goal_time: goal_time)
     end
   end
 end

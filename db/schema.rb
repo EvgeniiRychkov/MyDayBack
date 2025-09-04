@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_31_052336) do
+ActiveRecord::Schema[8.0].define(version: 2025_09_03_041436) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -36,6 +36,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_31_052336) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "sentiment"
+    t.integer "goal_time"
     t.index ["title_id", "user_id"], name: "index_title_users_on_title_id_and_user_id", unique: true
     t.index ["title_id"], name: "index_title_users_on_title_id"
     t.index ["user_id"], name: "index_title_users_on_user_id"

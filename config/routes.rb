@@ -20,6 +20,7 @@ Rails.application.routes.draw do
                       patch :stop_current
                       get :titles
                       get :all_activities
+                      put :update_by_title
                     end
                   end
     end

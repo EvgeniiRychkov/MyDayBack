@@ -26,6 +26,11 @@ class Activity < ApplicationRecord
   def sentiment
     title&.sentiment_for_user(user) || 'neutral'
   end
+
+  # Метод для получения цели времени из title
+  def goal_time
+    title&.goal_time_for_user(user)
+  end
   
   # Callbacks для управления связями с пользователями
   after_create :associate_title_with_user
