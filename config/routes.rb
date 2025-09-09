@@ -9,6 +9,8 @@ Rails.application.routes.draw do
   # API routes
   namespace :api do
     namespace :v1 do
+      # Test endpoint
+      get 'test', to: 'test#index'
       devise_for :users, controllers: {
         sessions: 'api/v1/sessions',
         registrations: 'api/v1/registrations'
@@ -21,6 +23,18 @@ Rails.application.routes.draw do
                       get :titles
                       get :all_activities
                       put :update_by_title
+                    end
+                  end
+                  
+                  # Публичные маршруты для шаринга
+                  resources :users, only: [] do
+                    member do
+                      get :public
+                    end
+                    resources :activities, only: [], controller: 'user_activities' do
+                      member do
+                        get :public
+                      end
                     end
                   end
     end
