@@ -30,25 +30,37 @@ class Api::V1::ActivitiesController < Api::BaseController
   end
 
   def create
-    # Найти или создать title
-    title = Title.find_or_create_by_text(activity_params[:description])
+    # Сначала попробуем найти существующий title с целями для этого пользователя
+    existing_title = current_user.titles.joins(:title_users)
+                                .where(text: activity_params[:description])
+                                .where.not(title_users: { goal_time: nil })
+                                .first
     
-    # Установить цвет для title и пользователя только если его еще нет
-    if activity_params[:color]
-      existing_color = title.color_for_user(current_user)
-      if existing_color == '#3B82F6' # Если цвет не был установлен ранее
-        title.set_color_for_user(current_user, activity_params[:color])
+    if existing_title
+      # Используем существующий title с целями
+      title = existing_title
+      title.increment_usage!
+    else
+      # Найти или создать title
+      title = Title.find_or_create_by_text(activity_params[:description])
+      
+      # Установить цвет для title и пользователя только если его еще нет
+      if activity_params[:color]
+        existing_color = title.color_for_user(current_user)
+        if existing_color == '#3B82F6' # Если цвет не был установлен ранее
+          title.set_color_for_user(current_user, activity_params[:color])
+        end
       end
-    end
 
-    # Установить sentiment для title и пользователя
-    if activity_params[:sentiment]
-      title.set_sentiment_for_user(current_user, activity_params[:sentiment])
-    end
+      # Установить sentiment для title и пользователя
+      if activity_params[:sentiment]
+        title.set_sentiment_for_user(current_user, activity_params[:sentiment])
+      end
 
-    # Установить цель времени для title и пользователя
-    if activity_params[:goal_time]
-      title.set_goal_time_for_user(current_user, activity_params[:goal_time])
+      # Установить цель времени для title и пользователя
+      if activity_params[:goal_time]
+        title.set_goal_time_for_user(current_user, activity_params[:goal_time])
+      end
     end
     
     # Создать активность с найденным title и текущим пользователем

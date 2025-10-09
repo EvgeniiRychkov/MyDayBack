@@ -13,8 +13,9 @@ Rails.application.routes.draw do
       get 'test', to: 'test#index'
       devise_for :users, controllers: {
         sessions: 'api/v1/sessions',
-        registrations: 'api/v1/registrations'
-      }, skip: [:passwords, :confirmations]
+        registrations: 'api/v1/registrations',
+        passwords: 'api/v1/passwords'
+      }, skip: [:confirmations]
       
                         resources :activities do
                     collection do

@@ -6,7 +6,7 @@ class Api::V1::SessionsController < Api::BaseController
       sign_in(user)
       render json: { 
         user: { 
-          id: user.hashid, 
+          id: user.id, 
           email: user.email 
         }, 
         message: 'Signed in successfully' 

@@ -38,9 +38,18 @@ class Title < ApplicationRecord
   
   # Отвязать title от пользователя
   def disassociate_from_user(user)
-    title_user = title_users.find_by(user: user)
-    if title_user
-      title_user.destroy
+    # Проверяем, есть ли еще активности у этого пользователя с данным title
+    remaining_activities = user.activities.where(title: self).count
+    
+    # Удаляем TitleUser только если у пользователя больше нет активностей с этим title
+    if remaining_activities == 0
+      title_user = title_users.find_by(user: user)
+      if title_user
+        title_user.destroy
+        decrement_usage!
+      end
+    else
+      # Просто уменьшаем счетчик использования, но не удаляем TitleUser
       decrement_usage!
     end
   end

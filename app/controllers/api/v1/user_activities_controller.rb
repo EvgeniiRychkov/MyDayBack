@@ -51,7 +51,8 @@ class Api::V1::UserActivitiesController < ApplicationController
         start_time: activity.start_time.iso8601,
         end_time: activity.end_time&.iso8601,
         color: activity.title.color_for_user(user),
-        sentiment: activity.title.sentiment_for_user(user)
+        sentiment: activity.title.sentiment_for_user(user),
+        comment: activity.comment
       }
     end
 
