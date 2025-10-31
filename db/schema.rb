@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_09_05_043842) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_17_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,6 +27,51 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_05_043842) do
     t.index ["start_time"], name: "index_activities_on_start_time"
     t.index ["title_id"], name: "index_activities_on_title_id"
     t.index ["user_id"], name: "index_activities_on_user_id"
+  end
+
+  create_table "goal_actions", force: :cascade do |t|
+    t.bigint "goal_id", null: false
+    t.string "title", null: false
+    t.text "url"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_goal_actions_on_goal_id"
+  end
+
+  create_table "goal_links", force: :cascade do |t|
+    t.bigint "goal_id", null: false
+    t.string "title", null: false
+    t.text "url", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_goal_links_on_goal_id"
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "start_date", null: false
+    t.integer "days_count", null: false
+    t.string "prize_image"
+    t.boolean "archived", default: false, null: false
+    t.boolean "prize_earned", default: false, null: false
+    t.boolean "prize_claimed", default: false, null: false
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "goal_type", default: "days", null: false
+    t.integer "target_hours"
+    t.integer "min_minutes_per_day", default: 0
+    t.string "weekdays", default: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], array: true
+    t.text "notes"
+    t.integer "target_count"
+    t.jsonb "counter_values", default: {}
+    t.index ["archived"], name: "index_goals_on_archived"
+    t.index ["counter_values"], name: "index_goals_on_counter_values", using: :gin
+    t.index ["start_date"], name: "index_goals_on_start_date"
+    t.index ["user_id"], name: "index_goals_on_user_id"
   end
 
   create_table "title_users", force: :cascade do |t|
@@ -61,6 +106,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_05_043842) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "encrypted_id"
+    t.text "notes"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["encrypted_id"], name: "index_users_on_encrypted_id", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -68,6 +114,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_05_043842) do
 
   add_foreign_key "activities", "titles"
   add_foreign_key "activities", "users"
+  add_foreign_key "goal_actions", "goals"
+  add_foreign_key "goal_links", "goals"
+  add_foreign_key "goals", "users"
   add_foreign_key "title_users", "titles"
   add_foreign_key "title_users", "users"
 end

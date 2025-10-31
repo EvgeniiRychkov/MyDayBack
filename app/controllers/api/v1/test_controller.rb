@@ -1,4 +1,4 @@
-class Api::V1::TestController < ApplicationController
+class Api::V1::TestController < Api::BaseController
   skip_before_action :authenticate_user!, only: [:index]
 
   def index

@@ -1,5 +1,5 @@
 class Api::V1::ActivitiesController < Api::BaseController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:popular]
   before_action :set_activity, only: [:show, :update, :destroy]
 
   def index
@@ -204,6 +204,64 @@ class Api::V1::ActivitiesController < Api::BaseController
     activities_to_update.update_all(title_id: title_record.id) if title_record != activities_to_update.first.title
     
     render json: { message: "Updated #{activities_to_update.count} activities", title: title_record.text }
+  end
+
+  # Получить самые популярные цели (публичный endpoint)
+  def popular
+    # Получаем все уникальные названия целей
+    goal_titles = Goal.distinct.pluck(:title)
+    
+    # Собираем статистику по каждой цели
+    goals_data = goal_titles.map do |title|
+      # Все цели с этим названием
+      goals_with_title = Goal.where(title: title)
+      
+      # Общее количество пользователей, которые ставили эту цель
+      total_users = goals_with_title.distinct.count(:user_id)
+      
+      # Активные цели (не архивированные и еще не закончились)
+      active_count = goals_with_title.where(archived: false)
+                                      .where('start_date + (days_count - 1) >= ?', Date.current)
+                                      .distinct
+                                      .count(:user_id)
+      
+      # Успешно завершенные цели (дата окончания прошла и не архивированы досрочно)
+      completed_count = goals_with_title.where(archived: false)
+                                         .where('start_date + (days_count - 1) < ?', Date.current)
+                                         .distinct
+                                         .count(:user_id)
+      
+      # Проваленные цели (архивированы, независимо от даты окончания)
+      failed_count = goals_with_title.where(archived: true)
+                                      .distinct
+                                      .count(:user_id)
+      
+      # Вычисляем проценты
+      active_percent = total_users > 0 ? (active_count.to_f / total_users * 100).round(1) : 0
+      completed_percent = total_users > 0 ? (completed_count.to_f / total_users * 100).round(1) : 0
+      failed_percent = total_users > 0 ? (failed_count.to_f / total_users * 100).round(1) : 0
+      
+      # Определяем тип цели (берем из первой найденной цели с этим названием)
+      first_goal = goals_with_title.first
+      goal_type = first_goal ? first_goal.goal_type : 'days'
+      
+      {
+        title: title,
+        total_users: total_users,
+        active_users: active_count,
+        completed_users: completed_count,
+        failed_users: failed_count,
+        active_percent: active_percent,
+        completed_percent: completed_percent,
+        failed_percent: failed_percent,
+        goal_type: goal_type
+      }
+    end
+    
+    # Сортируем по общему количеству пользователей
+    goals_data = goals_data.sort_by { |g| -g[:total_users] }.take(20)
+    
+    render json: goals_data
   end
 
   private

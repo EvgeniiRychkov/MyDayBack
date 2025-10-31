@@ -24,11 +24,28 @@ Rails.application.routes.draw do
                       get :titles
                       get :all_activities
                       put :update_by_title
+                      get :popular
                     end
+                  end
+                  
+                  resources :goals do
+                    member do
+                      post :archive
+                      post :earn_prize
+                      post :claim_prize
+                    end
+                    collection do
+                      post :counter_action
+                    end
+                    resources :goal_actions
                   end
                   
                   # Публичные маршруты для шаринга
                   resources :users, only: [] do
+                    collection do
+                      get :me
+                      patch :update_notes
+                    end
                     member do
                       get :public
                     end

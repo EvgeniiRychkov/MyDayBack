@@ -1,4 +1,5 @@
 class Api::V1::RegistrationsController < Api::BaseController
+  skip_before_action :authenticate_user!, only: [:create]
   
   def create
     user = User.new(user_params)
@@ -7,7 +8,8 @@ class Api::V1::RegistrationsController < Api::BaseController
       render json: { 
         user: { 
           id: user.hashid, 
-          email: user.email 
+          email: user.email,
+          notes: user.notes
         }, 
         message: 'User created successfully' 
       }, status: :created
