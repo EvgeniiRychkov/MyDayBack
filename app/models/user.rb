@@ -10,4 +10,5 @@ class User < ApplicationRecord
   has_many :title_users, dependent: :destroy
   has_many :titles, through: :title_users
   has_many :goals, dependent: :destroy
+  has_many :todos, dependent: :destroy
 end

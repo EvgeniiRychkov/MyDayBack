@@ -40,6 +40,17 @@ Rails.application.routes.draw do
                     resources :goal_actions
                   end
                   
+                  resources :todos do
+                    collection do
+                      post :reorder
+                    end
+                    resources :steps do
+                      collection do
+                        post :reorder
+                      end
+                    end
+                  end
+                  
                   # Публичные маршруты для шаринга
                   resources :users, only: [] do
                     collection do
@@ -55,6 +66,10 @@ Rails.application.routes.draw do
                       end
                     end
                   end
+                  
+                  # Публичные маршруты для целей и активностей по ID пользователя
+                  get 'users/:user_id/goals', to: 'public_goals#index'
+                  get 'users/:user_id/activities', to: 'public_activities#index'
     end
   end
 

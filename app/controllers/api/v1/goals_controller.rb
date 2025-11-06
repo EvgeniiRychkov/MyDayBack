@@ -6,11 +6,21 @@ class Api::V1::GoalsController < Api::BaseController
   def index
     @goals = if params[:archived] == 'true'
                # Показываем завершенные цели (независимо от статуса архивации)
-               current_user.goals.select { |goal| goal.completed? }.sort_by(&:created_at).reverse
+               current_user.goals.includes(:goal_actions).select { |goal| goal.completed? }.sort_by(&:created_at).reverse
              else
                # Показываем только активные и незавершенные цели
-               current_user.goals.active.select { |goal| !goal.completed? }.sort_by(&:created_at).reverse
+               current_user.goals.active.includes(:goal_actions).select { |goal| !goal.completed? }.sort_by(&:created_at).reverse
              end
+    
+    # Предзагружаем все активности пользователя одним запросом для оптимизации
+    # Это нужно для методов days_completed_days_count и completed_days_count
+    all_activities = current_user.activities.joins(:title).where.not(end_time: nil).includes(:title)
+    
+    # Кэшируем активности в переменной класса для использования в методах модели
+    @goals.each do |goal|
+      # Сохраняем предзагруженные активности в объекте goal для использования в методах
+      goal.instance_variable_set(:@preloaded_activities, all_activities)
+    end
     
     render json: @goals.map { |goal| format_goal(goal) }
   end
@@ -125,7 +135,7 @@ class Api::V1::GoalsController < Api::BaseController
   end
 
   def goal_params
-    params.require(:goal).permit(:title, :description, :start_date, :days_count, :prize_image, :archived, :prize_earned, :prize_claimed, :goal_type, :target_hours, :min_minutes_per_day, :target_count, :notes, weekdays: [])
+    params.require(:goal).permit(:title, :description, :start_date, :days_count, :prize_image, :archived, :prize_earned, :prize_claimed, :goal_type, :target_hours, :min_minutes_per_day, :target_count, :notes, weekdays: [], rest_dates: [])
   end
 
   def format_goal(goal)
@@ -139,6 +149,7 @@ class Api::V1::GoalsController < Api::BaseController
       hours_completed: goal.hours_completed,
       target_hours: goal.target_hours,
       completed_days_count: goal.completed_days_count,
+      days_completed_days_count: goal.days_completed_days_count,
       counter_completed_days: goal.counter_completed_days,
       total_counter_value: goal.total_counter_value,
       goal_actions: goal.goal_actions.map { |action| {

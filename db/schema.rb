@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_17_000003) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_04_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,10 +68,23 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_17_000003) do
     t.text "notes"
     t.integer "target_count"
     t.jsonb "counter_values", default: {}
+    t.date "rest_dates", default: [], array: true
     t.index ["archived"], name: "index_goals_on_archived"
     t.index ["counter_values"], name: "index_goals_on_counter_values", using: :gin
     t.index ["start_date"], name: "index_goals_on_start_date"
     t.index ["user_id"], name: "index_goals_on_user_id"
+  end
+
+  create_table "steps", force: :cascade do |t|
+    t.bigint "todo_id", null: false
+    t.string "title", null: false
+    t.boolean "completed", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["todo_id", "completed"], name: "index_steps_on_todo_id_and_completed"
+    t.index ["todo_id", "position"], name: "index_steps_on_todo_id_and_position"
+    t.index ["todo_id"], name: "index_steps_on_todo_id"
   end
 
   create_table "title_users", force: :cascade do |t|
@@ -97,6 +110,19 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_17_000003) do
     t.index ["text"], name: "index_titles_on_text", unique: true
   end
 
+  create_table "todos", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.boolean "completed", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "completed"], name: "index_todos_on_user_id_and_completed"
+    t.index ["user_id", "position"], name: "index_todos_on_user_id_and_position"
+    t.index ["user_id"], name: "index_todos_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -117,6 +143,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_17_000003) do
   add_foreign_key "goal_actions", "goals"
   add_foreign_key "goal_links", "goals"
   add_foreign_key "goals", "users"
+  add_foreign_key "steps", "todos"
   add_foreign_key "title_users", "titles"
   add_foreign_key "title_users", "users"
+  add_foreign_key "todos", "users"
 end
