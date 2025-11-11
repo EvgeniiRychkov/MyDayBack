@@ -9,7 +9,8 @@ class Api::V1::RegistrationsController < Api::BaseController
         user: { 
           id: user.hashid, 
           email: user.email,
-          notes: user.notes
+          notes: user.notes,
+          share_enabled: user.respond_to?(:share_enabled) ? user.share_enabled : false
         }, 
         message: 'User created successfully' 
       }, status: :created

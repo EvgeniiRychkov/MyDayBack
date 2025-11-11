@@ -11,6 +11,11 @@ class Api::V1::PublicActivitiesController < Api::BaseController
       return
     end
 
+    unless user.respond_to?(:share_enabled) && user.share_enabled?
+      render json: { error: 'Sharing is disabled for this user' }, status: :forbidden
+      return
+    end
+
     # Получаем все активности пользователя
     activities = user.activities
       .includes(:title)

@@ -59,6 +59,7 @@ Rails.application.routes.draw do
                     end
                     member do
                       get :public
+                      patch :share_settings
                     end
                     resources :activities, only: [], controller: 'user_activities' do
                       member do

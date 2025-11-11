@@ -12,6 +12,11 @@ class Api::V1::PublicGoalsController < Api::BaseController
         return
       end
 
+      unless user.respond_to?(:share_enabled) && user.share_enabled?
+        render json: { error: 'Sharing is disabled for this user' }, status: :forbidden
+        return
+      end
+
       # Получаем активные цели пользователя
       goals = user.goals.active.select { |goal| !goal.completed? }
       

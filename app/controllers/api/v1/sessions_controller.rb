@@ -9,7 +9,8 @@ class Api::V1::SessionsController < Api::BaseController
         user: { 
           id: user.id, 
           email: user.email,
-          notes: user.notes
+          notes: user.notes,
+          share_enabled: user.respond_to?(:share_enabled) ? user.share_enabled : false
         }, 
         message: 'Signed in successfully' 
       }
