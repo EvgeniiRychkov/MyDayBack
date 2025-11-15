@@ -8,6 +8,8 @@ class Todo < ApplicationRecord
   
   scope :incomplete, -> { where(completed: false) }
   scope :completed, -> { where(completed: true) }
+  scope :deferred, -> { where(deferred: true) }
+  scope :active, -> { where(deferred: false) }
   scope :ordered, -> { order(:position, :created_at) }
   
   # Автоматически помечаем todo как выполненный, если все шаги выполнены

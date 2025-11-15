@@ -66,7 +66,7 @@ class Api::V1::TodosController < Api::BaseController
   end
   
   def todo_params
-    params.require(:todo).permit(:title, :description, :completed, :position)
+    params.require(:todo).permit(:title, :description, :completed, :position, :deferred)
   end
   
   def format_todo(todo)
