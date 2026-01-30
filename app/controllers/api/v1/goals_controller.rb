@@ -135,7 +135,24 @@ class Api::V1::GoalsController < Api::BaseController
   end
 
   def goal_params
-    params.require(:goal).permit(:title, :description, :start_date, :days_count, :prize_image, :archived, :prize_earned, :prize_claimed, :goal_type, :target_hours, :min_minutes_per_day, :target_count, :notes, weekdays: [], rest_dates: [])
+    params.require(:goal).permit(
+      :title,
+      :description,
+      :start_date,
+      :days_count,
+      :prize_image,
+      :archived,
+      :prize_earned,
+      :prize_claimed,
+      :goal_type,
+      :target_hours,
+      :min_minutes_per_day,
+      :target_count,
+      :notes,
+      weekdays: [],
+      rest_dates: [],
+      excluded_rest_dates: []
+    )
   end
 
   def format_goal(goal)

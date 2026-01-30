@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_09_000100) do
     t.integer "target_count"
     t.jsonb "counter_values", default: {}
     t.date "rest_dates", default: [], array: true
+    t.date "excluded_rest_dates", default: [], array: true
     t.index ["archived"], name: "index_goals_on_archived"
     t.index ["counter_values"], name: "index_goals_on_counter_values", using: :gin
     t.index ["start_date"], name: "index_goals_on_start_date"
@@ -119,8 +120,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_09_000100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "deferred", default: false, null: false
+    t.boolean "deleted", default: false, null: false
     t.index ["user_id", "completed"], name: "index_todos_on_user_id_and_completed"
     t.index ["user_id", "deferred"], name: "index_todos_on_user_id_and_deferred"
+    t.index ["user_id", "deleted"], name: "index_todos_on_user_id_and_deleted"
     t.index ["user_id", "position"], name: "index_todos_on_user_id_and_position"
     t.index ["user_id"], name: "index_todos_on_user_id"
   end

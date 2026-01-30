@@ -80,6 +80,14 @@ class Goal < ApplicationRecord
   def rest_day?(date)
     date_string = date.strftime('%Y-%m-%d')
     
+    # Проверяем excluded_rest_dates - если дата исключена, она НЕ выходной
+    if excluded_rest_dates.present?
+      excluded_dates_strings = excluded_rest_dates.map { |d| d.is_a?(String) ? d : d.strftime('%Y-%m-%d') }
+      if excluded_dates_strings.include?(date_string)
+        return false
+      end
+    end
+    
     # Проверяем rest_dates для конкретных дат
     if rest_dates.present? && rest_dates.include?(date_string)
       return true

@@ -43,6 +43,10 @@ Rails.application.routes.draw do
                   resources :todos do
                     collection do
                       post :reorder
+                      get :deleted
+                    end
+                    member do
+                      post :restore
                     end
                     resources :steps do
                       collection do
